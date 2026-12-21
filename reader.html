@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اقرأ سيرتك زي ما برنامج الفرز بيقراها</title>
+<style>
+  :root { --ink:#1A1A1A; --teal:#1F4E4A; --grey:#556061; --line:#DDE5E4; --bg:#FAF9F6; --red:#B3261E; --amber:#8A5A00; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI", Tahoma, Arial, sans-serif; line-height:1.75; }
+  .wrap { max-width:820px; margin:0 auto; padding:28px 20px 80px; }
+  header { border-bottom:2px solid var(--line); padding-bottom:14px; margin-bottom:24px; }
+  h1 { font-size:30px; margin:0 0 6px; }
+  .sub { color:var(--grey); font-size:16px; }
+  h2 { font-size:21px; margin:30px 0 10px; color:var(--teal); }
+  p { margin:0 0 12px; }
+  textarea { width:100%; min-height:260px; padding:14px; border:2px solid var(--line); border-radius:10px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:14px; direction:ltr; text-align:left; background:#fff; }
+  textarea:focus { outline:none; border-color:var(--teal); }
+  button { background:var(--teal); color:#FAF9F6; border:0; border-radius:10px; padding:13px 26px; font-size:17px; font-weight:700; cursor:pointer; font-family:inherit; }
+  button:hover { opacity:.92; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  .hint { color:var(--grey); font-size:14px; }
+  .verdict { margin-top:26px; padding:16px 18px; border-radius:12px; font-weight:700; font-size:18px; display:none; }
+  .verdict.bad { background:#FBEAE8; color:var(--red); }
+  .verdict.mid { background:#FDF3E1; color:var(--amber); }
+  .verdict.ok { background:#E7F1EF; color:var(--teal); }
+  .finding { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:10px 0; background:#fff; }
+  .finding .t { font-weight:700; margin-bottom:4px; }
+  .finding .why { color:var(--grey); font-size:14.5px; }
+  .finding .fix { font-size:14.5px; margin-top:6px; }
+  .sev { display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px; margin-inline-start:8px; vertical-align:middle; }
+  .sev.hi { background:#FBEAE8; color:var(--red); }
+  .sev.lo { background:#FDF3E1; color:var(--amber); }
+  pre { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; direction:ltr; text-align:left; white-space:pre-wrap; word-break:break-word; font-size:13px; max-height:420px; overflow:auto; }
+  .foot { margin-top:40px; padding-top:16px; border-top:2px solid var(--line); color:var(--grey); font-size:14px; }
+  .foot a { color:var(--teal); }
+  .sample { font-size:13px; color:var(--grey); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>اقرأ سيرتك زي ما برنامج الفرز بيقراها</h1>
+  <div class="sub">اختبار مجاني، بيشتغل جوه المتصفح. مفيش ملف بيترفع لأي سيرفر ومفيش تسجيل.</div>
+</header>
+
+<p>أنظمة التوظيف مش بتشوف الصفحة اللي انت شايفها. بتاخد الملف، تحوّله نص، وتقرا النص. لو التحويل خرب — أعمدة اتلزقت، عناوين ضاعت، تواريخ نزلت تحت الشركة الغلط — السيرة بتترفض قبل ما حد يفتحها.</p>
+<p>الاختبار اللي تحت بيعمل نفس الحاجة اللي بتعملها: بياخد النص زي ما هو، ويقولك فين بيتكسر.</p>
+
+<h2>١. الصق نص سيرتك</h2>
+<p class="hint">افتح ملف السيرة، حدد الكل، انسخ، والصق هنا. لو الملف PDF أو Word، النسخ واللصق هو نفس اللي بيوصلك للنص اللي البرنامج بيقراه.</p>
+<textarea id="src" placeholder="الصق هنا..."></textarea>
+<div class="row">
+  <button id="go">افحص النص</button>
+  <span class="hint">مفيش حاجة بتطلع من الجهاز.</span>
+</div>
+
+<div id="verdict" class="verdict"></div>
+<div id="findings"></div>
+
+<h2 id="rawh" style="display:none">٢. اللي الآلة قرأته</h2>
+<p id="rawp" style="display:none" class="hint">ده النص اللي وصلها، بالحرف. قارنه باللي انت شايفه في الملف.</p>
+<pre id="raw" style="display:none"></pre>
+
+<div class="foot">
+  <p>الاختبار بيفحص النص اللي لصقته. مش بيقرا شكل الصفحة، ومش بيرفع أي حاجة.</p>
+  <p class="sample">بتحتاج سيرة مبنية من الأول؟ الخدمة هنا: <a href="./">seeratii.cv.github.io/cv</a> · <a href="mailto:seeratii.cv@gmail.com">seeratii.cv@gmail.com</a></p>
+</div>
+
+</div>
+<script>
+(function(){
+  var src = document.getElementById('src');
+  var go = document.getElementById('go');
+  var verdict = document.getElementById('verdict');
+  var findingsEl = document.getElementById('findings');
+  var raw = document.getElementById('raw');
+  var rawh = document.getElementById('rawh');
+  var rawp = document.getElementById('rawp');
+
+  var SEC = {
+    exp: [/\bexperience\b/i, /\bwork history\b/i, /الخبرة/, /الخبرات/, /الخبرة العملية/],
+    edu: [/\beducation\b/i, /التعليم/, /المؤهل/],
+    skills: [/\bskills\b/i, /المهارات/],
+    summary: [/professional summary/i, /\bprofile\b/i, /الملخص/, /نبذة/]
+  };
+  var MONTHS = /(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)/i;
+  var YEAR = /(19|20)\d{2}/;
+  var BULLETS = /[•▪●◦‣·]/;
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function hasAny(line, list){ for (var i=0;i<list.length;i++){ if (list[i].test(line)) return true; } return false; }
+
+  function scan(text){
+    var out = [];
+    var lines = text.split(/\r?\n/);
+    var nonEmpty = lines.filter(function(l){ return l.trim().length; });
+    var joined = text;
+
+    // sections
+    var missing = [];
+    ['exp','edu','skills'].forEach(function(k){
+      if (!hasAny(joined, SEC[k])) missing.push(k);
+    });
+    var names = { exp:'الخبرة (Experience)', edu:'التعليم (Education)', skills:'المهارات (Skills)' };
+    if (missing.length) {
+      out.push({ sev:'hi', t:'أقسام مش باينة بالنص: ' + missing.map(function(k){return names[k];}).join('، '),
+        why:'برنامج الفرز بيدور على عناوين قياسية. لو العنوان في صورة، أو في صندوق نص، أو مكتوب بشكل غريب، مش هيشوفه.',
+        fix:'اكتب العناوين كسطور نص عادية: Experience، Education، Skills (أو الخبرة، التعليم، المهارات).' });
+    }
+
+    // long lines
+    var longs = nonEmpty.filter(function(l){ return l.trim().length > 110; });
+    if (longs.length) {
+      out.push({ sev:'hi', t: ar(longs.length) + ' سطر طويل أكتر من ١١٠ حرف',
+        why:'السطر الطويل جداً غالباً معناه إن عمودين أو جدول اتلزقوا في سطر واحد، وده أكتر سبب بيخلط الترتيب.',
+        fix:'خلّي التصميم عمود واحد، وشيل الجداول والأعمدة من الأقسام المهمة.' });
+    }
+
+    // tabs / runs of spaces
+    if (/\t/.test(text) || / {4,}/.test(text)) {
+      out.push({ sev:'hi', t:'مسافات كبيرة أو Tabs جوه النص',
+        why:'المسافات دي أثر جدول أو أعمدة. الآلة بتقراها فراغ، فبتلخبط مين بيتبع مين.',
+        fix:'شيل الجداول، وخلّي كل معلومة في سطرها.' });
+    }
+
+    // dates
+    var dateLines = nonEmpty.filter(function(l){ return YEAR.test(l) || MONTHS.test(l); });
+    if (!dateLines.length) {
+      out.push({ sev:'hi', t:'مفيش تواريخ ظاهرة في النص',
+        why:'من غير تواريخ، النظام مش قادر يبني الخط الزمني، وسنين الخبرة بتتحسب غلط.',
+        fix:'اكتب التاريخ جنب كل وظيفة بصيغة موحدة: Mar 2022 – Present أو 2022/03 – الآن.' });
+    } else {
+      var noDateJobs = nonEmpty.filter(function(l){
+        return /engineer|manager|accountant|specialist|developer|مهندس|محاسب|مدير|أخصائي|مطور/i.test(l) && !YEAR.test(l) && !MONTHS.test(l);
+      });
+      if (noDateJobs.length) {
+        out.push({ sev:'lo', t: ar(noDateJobs.length) + ' سطر فيه مسمى وظيفي من غير تاريخ',
+          why:'السطر ده ممكن يكون عنوان وظيفة اتقطع من تاريخه، وده بيخلي الترتيب يختلط.',
+          fix:'كل وظيفة: المسمى، الشركة، والتاريخ في سطر واحد أو سطرين متتابعين.' });
+      }
+    }
+
+    // bullets collapsed
+    var bulletsPerLine = nonEmpty.filter(function(l){ var m = l.match(new RegExp(BULLETS.source,'g')); return m && m.length > 2; });
+    if (bulletsPerLine.length) {
+      out.push({ sev:'lo', t:'أكتر من نقطتين في سطر واحد (' + ar(bulletsPerLine.length) + ' سطر)',
+        why:'ده معناه إن النقط كانت في صندوق أو جدول واتلزقت في سطر واحد.',
+        fix:'كل نقطة في سطر مستقل، بنص عادي مش صندوق.' });
+    }
+
+    // repeated lines (header/footer)
+    var counts = {};
+    nonEmpty.forEach(function(l){ var k = l.trim(); if (k.length > 3 && k.length < 60) counts[k] = (counts[k]||0)+1; });
+    var repeated = Object.keys(counts).filter(function(k){ return counts[k] >= 2; });
+    if (repeated.length) {
+      out.push({ sev:'lo', t:'سطور مكررة ' + ar(repeated.length) + ' مرة أو أكتر',
+        why:'غالباً دي هيدر أو فوتر بيتكرر في كل صفحة. بعض الأنظمة بتقراه كأنه شغل إضافي.',
+        fix:'شيل الهيدر والفوتر من الملف، أو خلّيهم سطر واحد قصير.' });
+    }
+
+    // contact
+    if (!/[\w.+-]+@[\w-]+\.[\w.]+/.test(text)) {
+      out.push({ sev:'hi', t:'مفيش إيميل في النص',
+        why:'لو بيانات الاتصال في هيدر الصفحة، كتير من الأنظمة بتسيبها بره.',
+        fix:'حط الإيميل والمدينة في أول الملف، في جسم المستند مش في الهيدر.' });
+    }
+
+    // arabic broken / reversal signs
+    if (text.indexOf('\uFFFD') !== -1) {
+      out.push({ sev:'hi', t:'حروف مكسورة ظاهرة في النص (�)',
+        why:'ده تحويل عربي فشل. النظام بيقرا مكان الحروف رموز مش كلام.',
+        fix:'سلّم العربي DOCX، واختبر إن النص العربي بيرجع سليم قبل الإرسال.' });
+    }
+    var arabicLines = nonEmpty.filter(function(l){ return /[\u0600-\u06FF]/.test(l); });
+    var mixed = arabicLines.filter(function(l){ return /^[A-Za-z0-9]/.test(l.trim()) && /[\u0600-\u06FF]/.test(l); });
+    if (mixed.length) {
+      out.push({ sev:'lo', t: ar(mixed.length) + ' سطر عربي بيبدأ بحرف لاتيني أو رقم',
+        why:'ده أثر انعكاس في ترتيب الكلام. بيحصل كتير لما الرقم أو الكلمة اللاتينية تقع في نص عربي.',
+        fix:'اختبر الملف بعد التصدير، ولفّ الأرقام والكلمات اللاتينية في اتجاه مستقل.' });
+    }
+
+    // length
+    var words = (text.match(/\S+/g) || []).length;
+    if (words && words < 120) {
+      out.push({ sev:'lo', t:'النص قصير (' + ar(words) + ' كلمة)',
+        why:'ممكن يكون جزء من السيرة بس، أو محتوى ضاع في التحويل.',
+        fix:'اتأكد إنك نسخت الملف كله.' });
+    }
+    if (words > 1300) {
+      out.push({ sev:'lo', t:'النص طويل (' + ar(words) + ' كلمة)',
+        why:'السيرة اللي بتعدي عادة بين ٤٠٠ و٩٠٠ كلمة.',
+        fix:'اقصر. سطرين لكل وظيفة يكفوا.' });
+    }
+
+    return { findings: out, words: words, lines: nonEmpty.length };
+  }
+
+  go.addEventListener('click', function(){
+    var text = src.value;
+    if (!text.trim()) { src.focus(); return; }
+    var r = scan(text);
+    var hi = r.findings.filter(function(f){ return f.sev === 'hi'; }).length;
+    verdict.style.display = 'block';
+    verdict.className = 'verdict ' + (hi ? 'bad' : (r.findings.length ? 'mid' : 'ok'));
+    verdict.textContent = hi
+      ? 'النص فيه مشاكل بتضيّع السيرة قبل ما حد يقراها.'
+      : (r.findings.length ? 'مفيش مشكلة كبيرة، بس فيه حاجات تستاهل تتظبط.' : 'النص طالع سليم: أقسام، تواريخ، وبيانات اتصال.');
+
+    findingsEl.innerHTML = '';
+    r.findings.forEach(function(f){
+      var d = document.createElement('div');
+      d.className = 'finding';
+      var t = document.createElement('div');
+      t.className = 't';
+      t.textContent = f.t;
+      var s = document.createElement('span');
+      s.className = 'sev ' + (f.sev === 'hi' ? 'hi' : 'lo');
+      s.textContent = f.sev === 'hi' ? 'مهم' : 'بسيط';
+      t.appendChild(s);
+      var w = document.createElement('div'); w.className = 'why'; w.textContent = f.why;
+      var x = document.createElement('div'); x.className = 'fix'; x.textContent = 'الحل: ' + f.fix;
+      d.appendChild(t); d.appendChild(w); d.appendChild(x);
+      findingsEl.appendChild(d);
+    });
+
+    raw.textContent = text;
+    raw.style.display = 'block'; rawh.style.display = 'block'; rawp.style.display = 'block';
+    rawh.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+})();
+</script>
+</body>
+</html>
