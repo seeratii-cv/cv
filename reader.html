@@ -152,9 +152,23 @@
 </div>
 
 <div id="verdict" class="verdict"></div>
-<div id="findings"></div>
 
-<h2 id="rawh" style="display:none">٢. اللي الآلة قرأته</h2>
+<div id="fixwrap" style="display:none">
+  <h2>أهم ٣ حاجات تصلحها</h2>
+  <div id="findings"></div>
+</div>
+
+<div id="lostwrap" style="display:none">
+  <h2>اللي الآلة شافته واللي ضاع</h2>
+  <div id="lost"></div>
+</div>
+
+<div id="sharewrap" style="display:none" class="row">
+  <button id="share">انسخ لينك النتيجة</button>
+  <span id="sharemsg" class="hint"></span>
+</div>
+
+<h2 id="rawh" style="display:none">النص اللي الآلة قرأته</h2>
 <p id="rawp" style="display:none" class="hint">ده النص اللي وصلها، بالحرف. قارنه باللي انت شايفه في الملف.</p>
 <pre id="raw" style="display:none"></pre>
 
@@ -305,35 +319,129 @@
   go.addEventListener('click', function(){
     var text = src.value;
     if (!text.trim()) { src.focus(); return; }
+    render(text);
+  });
+
+  function b64u(obj){
+    var json = JSON.stringify(obj);
+    return btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function unb64u(str){
+    try {
+      var b = str.replace(/-/g,'+').replace(/_/g,'/');
+      return JSON.parse(decodeURIComponent(escape(atob(b))));
+    } catch(e) { return null; }
+  }
+
+  function render(text, fromLink){
     var r = scan(text);
-    var hi = r.findings.filter(function(f){ return f.sev === 'hi'; }).length;
+    var hi = r.findings.filter(function(f){ return f.sev === 'hi'; });
+    var order = hi.concat(r.findings.filter(function(f){ return f.sev !== 'hi'; }));
+    var top = order.slice(0,3);
+
     verdict.style.display = 'block';
-    verdict.className = 'verdict ' + (hi ? 'bad' : (r.findings.length ? 'mid' : 'ok'));
-    verdict.textContent = hi
+    verdict.className = 'verdict ' + (hi.length ? 'bad' : (r.findings.length ? 'mid' : 'ok'));
+    verdict.textContent = hi.length
       ? 'النص فيه مشاكل بتضيّع السيرة قبل ما حد يقراها.'
       : (r.findings.length ? 'مفيش مشكلة كبيرة، بس فيه حاجات تستاهل تتظبط.' : 'النص طالع سليم: أقسام، تواريخ، وبيانات اتصال.');
 
     findingsEl.innerHTML = '';
-    r.findings.forEach(function(f){
+    top.forEach(function(f){
       var d = document.createElement('div');
       d.className = 'finding';
-      var t = document.createElement('div');
-      t.className = 't';
-      t.textContent = f.t;
-      var s = document.createElement('span');
-      s.className = 'sev ' + (f.sev === 'hi' ? 'hi' : 'lo');
-      s.textContent = f.sev === 'hi' ? 'مهم' : 'بسيط';
-      t.appendChild(s);
+      var t = document.createElement('div'); t.className = 't'; t.textContent = f.t;
+      var sp = document.createElement('span');
+      sp.className = 'sev ' + (f.sev === 'hi' ? 'hi' : 'lo');
+      sp.textContent = f.sev === 'hi' ? 'مهم' : 'بسيط';
+      t.appendChild(sp);
       var w = document.createElement('div'); w.className = 'why'; w.textContent = f.why;
       var x = document.createElement('div'); x.className = 'fix'; x.textContent = 'الحل: ' + f.fix;
       d.appendChild(t); d.appendChild(w); d.appendChild(x);
       findingsEl.appendChild(d);
     });
+    document.getElementById('fixwrap').style.display = top.length ? 'block' : 'none';
+
+    var seen = [];
+    var names = { exp:'الخبرة (Experience)', edu:'التعليم (Education)', skills:'المهارات (Skills)' };
+    ['exp','edu','skills'].forEach(function(k){
+      seen.push({ k:names[k], ok: hasAny(text, SEC[k]) });
+    });
+    seen.push({ k:'إيميل في النص', ok: /[\w.+-]+@[\w-]+\.[\w.]+/.test(text) });
+    seen.push({ k:'تواريخ', ok: (YEAR.test(text) || MONTHS.test(text)) });
+
+    var lostEl = document.getElementById('lost');
+    lostEl.innerHTML = '';
+    seen.forEach(function(x){
+      var row = document.createElement('div');
+      row.className = 'finding';
+      row.style.padding = '10px 14px';
+      row.innerHTML = '<span class="sev ' + (x.ok ? 'lo' : 'hi') + '">' + (x.ok ? 'ظاهر' : 'ضايع') + '</span> ' + x.k;
+      lostEl.appendChild(row);
+    });
+    var meta = document.createElement('p');
+    meta.className = 'hint';
+    meta.textContent = 'الآلة قرأت ' + ar(r.words) + ' كلمة في ' + ar(r.lines) + ' سطر.';
+    lostEl.appendChild(meta);
+    document.getElementById('lostwrap').style.display = 'block';
 
     raw.textContent = text;
     raw.style.display = 'block'; rawh.style.display = 'block'; rawp.style.display = 'block';
+
+    var summary = { v:1, w:r.words, l:r.lines,
+                    miss: seen.filter(function(x){return !x.ok;}).map(function(x){return x.k;}),
+                    top: top.map(function(f){ return { s:f.sev, t:f.t }; }) };
+    window.__summary = summary;
+    document.getElementById('sharewrap').style.display = 'flex';
+    document.getElementById('sharemsg').textContent = '';
+    if (!fromLink) { location.hash = 'r=' + b64u(summary); }
     rawh.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.getElementById('share').addEventListener('click', function(){
+    var url = location.origin + location.pathname + '#r=' + b64u(window.__summary || {v:1});
+    var msg = document.getElementById('sharemsg');
+    function done(){ msg.textContent = 'اتنسخ. اللينك فيه ملخص النتيجة بس — مش نص سيرتك.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function(){ msg.textContent = url; });
+    } else { msg.textContent = url; }
   });
+
+  (function(){
+    if (location.hash.indexOf('#r=') !== 0) return;
+    var data = unb64u(location.hash.slice(3));
+    if (!data) return;
+    var box = document.createElement('div');
+    box.style.margin = '20px 0';
+    var h = document.createElement('h2');
+    h.textContent = 'نتيجة فحص اتشاركت معاك';
+    box.appendChild(h);
+    var p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = 'دي نتيجة فحص سيرة حد تاني — الملخص بس، من غير أي نص من السيرة.';
+    box.appendChild(p);
+    if (data.miss && data.miss.length) {
+      var m = document.createElement('p');
+      m.innerHTML = '<strong>اللي ضاع:</strong> ' + data.miss.join('، ');
+      box.appendChild(m);
+    }
+    (data.top || []).forEach(function(f){
+      var d = document.createElement('div');
+      d.className = 'finding';
+      d.innerHTML = '<div class="t">' + f.t + '</div>';
+      box.appendChild(d);
+    });
+    var cta = document.createElement('p');
+    cta.textContent = 'جرّب على سيرتك انت: الصق النص في الخانة اللي تحت، ٦٠ ثانية ومجاني.';
+    box.appendChild(cta);
+    var anchor = document.getElementById('verdict');
+    anchor.parentNode.insertBefore(box, anchor);
+    if (data.w) {
+      var m2 = document.createElement('p');
+      m2.className = 'hint';
+      m2.textContent = 'الآلة قرأت ' + ar(data.w) + ' كلمة في ' + ar(data.l) + ' سطر في السيرة اللي اتفحصت.';
+      box.appendChild(m2);
+    }
+  })();
 })();
 </script>
 <script>
