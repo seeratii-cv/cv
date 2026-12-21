@@ -144,10 +144,11 @@
 
 <h2>١. الصق نص سيرتك</h2>
 <p class="hint">افتح ملف السيرة، حدد الكل، انسخ، والصق هنا. لو الملف PDF أو Word، النسخ واللصق هو نفس اللي بيوصلك للنص اللي البرنامج بيقراه.</p>
+<p class="hint" style="font-size:13px">العدّاد الوحيد في الصفحة بيعدّ عدد الزيارات وعدد مرات الفحص — من غير أي بيانات عنك ولا عن نص سيرتك.</p>
 <textarea id="src" placeholder="الصق هنا..."></textarea>
 <div class="row">
   <button id="go">افحص النص</button>
-  <span class="hint">مفيش حاجة بتطلع من الجهاز.</span>
+  <span class="hint">نص سيرتك مش بيطلع من جهازك.</span>
 </div>
 
 <div id="verdict" class="verdict"></div>
@@ -333,6 +334,14 @@
     raw.style.display = 'block'; rawh.style.display = 'block'; rawp.style.display = 'block';
     rawh.scrollIntoView({behavior:'smooth', block:'start'});
   });
+})();
+</script>
+<script>
+(function(){
+  function hit(u){ try{ var i=new Image(); i.src=u+(u.indexOf('?')>-1?'&':'?')+'t='+Date.now(); }catch(e){} }
+  hit('https://hits.sh/seeratii-cv.github.io/cv/reader.svg');
+  var b=document.getElementById('go');
+  if(b){ b.addEventListener('click',function(){ var v=document.getElementById('src'); if(v&&v.value.trim()) hit('https://hits.sh/seeratii-cv.github.io/cv/tool-runs.svg'); }); }
 })();
 </script>
 </body>

@@ -72,7 +72,7 @@
 <textarea id="src" placeholder="Paste here..."></textarea>
 <div class="row">
   <button id="go">Check the text</button>
-  <span class="hint">Nothing leaves your device.</span>
+  <span class="hint">Your CV text never leaves your device.</span>
 </div>
 
 <div id="verdict" class="verdict"></div>
@@ -221,6 +221,14 @@
     raw.textContent=text; raw.style.display='block'; rawh.style.display='block'; rawp.style.display='block';
     rawh.scrollIntoView({behavior:'smooth',block:'start'});
   });
+})();
+</script>
+<script>
+(function(){
+  function hit(u){ try{ var i=new Image(); i.src=u+(u.indexOf('?')>-1?'&':'?')+'t='+Date.now(); }catch(e){} }
+  hit('https://hits.sh/seeratii-cv.github.io/cv/en.svg');
+  var b=document.getElementById('go');
+  if(b){ b.addEventListener('click',function(){ var v=document.getElementById('src'); if(v&&v.value.trim()) hit('https://hits.sh/seeratii-cv.github.io/cv/tool-runs.svg'); }); }
 })();
 </script>
 </body>
