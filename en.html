@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free ATS CV Check — see what the parser reads</title>
+<meta name="description" content="Paste your CV text and see what an applicant tracking system reads from it: missing sections, scrambled dates, collapsed columns, broken Arabic. Free, runs in your browser, no upload, no signup.">
+<link rel="canonical" href="https://seeratii-cv.github.io/cv/en.html">
+<link rel="alternate" hreflang="ar" href="https://seeratii-cv.github.io/cv/reader.html">
+<link rel="alternate" hreflang="en" href="https://seeratii-cv.github.io/cv/en.html">
+<link rel="alternate" hreflang="x-default" href="https://seeratii-cv.github.io/cv/reader.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free ATS CV Check — see what the parser reads">
+<meta property="og:description" content="Paste your CV text, get the list of things that break in parsing before a human ever opens the file.">
+<meta property="og:url" content="https://seeratii-cv.github.io/cv/en.html">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Free ATS CV Check","url":"https://seeratii-cv.github.io/cv/en.html","applicationCategory":"BusinessApplication","operatingSystem":"Any browser","inLanguage":"en","description":"A free browser tool that reads pasted CV text the way an applicant tracking system does and lists what breaks.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Seeratii CV","url":"https://seeratii-cv.github.io/cv/","email":"seeratii.cv@gmail.com"}},
+{"@type":"FAQPage","inLanguage":"en","mainEntity":[
+{"@type":"Question","name":"What is an ATS?","acceptedAnswer":{"@type":"Answer","text":"An applicant tracking system is the software companies use to receive, rank and filter CVs. It does not see your layout. It converts the file to plain text and searches that text for section headings, job titles, dates and keywords."}},
+{"@type":"Question","name":"How do I know my CV parses correctly?","acceptedAnswer":{"@type":"Answer","text":"Open the CV, select all, copy, and paste the text into an empty text file or into this tool. If headings and dates come back in order, the system sees the same order. If they come back scrambled, it sees the mess."}},
+{"@type":"Question","name":"Does this tool upload my file?","acceptedAnswer":{"@type":"Answer","text":"No. Everything runs in your browser. No text is sent anywhere and there is no signup."}},
+{"@type":"Question","name":"Should I send a PDF or a Word file?","acceptedAnswer":{"@type":"Answer","text":"For Arabic, Word (DOCX) is safer: many converters return Arabic reversed or broken from PDF. A PDF is fine for the eye, but test the text that comes out of it before you send it."}}]}]}
+</script>
+<style>
+  :root { --ink:#1A1A1A; --teal:#1F4E4A; --grey:#556061; --line:#DDE5E4; --bg:#FAF9F6; --red:#B3261E; --amber:#8A5A00; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.7; }
+  .wrap { max-width:820px; margin:0 auto; padding:28px 20px 80px; }
+  header { border-bottom:2px solid var(--line); padding-bottom:14px; margin-bottom:24px; }
+  h1 { font-size:30px; margin:0 0 6px; line-height:1.25; }
+  .sub { color:var(--grey); font-size:16px; }
+  h2 { font-size:21px; margin:30px 0 10px; color:var(--teal); }
+  p { margin:0 0 12px; }
+  textarea { width:100%; min-height:260px; padding:14px; border:2px solid var(--line); border-radius:10px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:14px; background:#fff; }
+  textarea:focus { outline:none; border-color:var(--teal); }
+  button { background:var(--teal); color:#FAF9F6; border:0; border-radius:10px; padding:13px 26px; font-size:17px; font-weight:700; cursor:pointer; font-family:inherit; }
+  button:hover { opacity:.92; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  .hint { color:var(--grey); font-size:14px; }
+  .verdict { margin-top:26px; padding:16px 18px; border-radius:12px; font-weight:700; font-size:18px; display:none; }
+  .verdict.bad { background:#FBEAE8; color:var(--red); }
+  .verdict.mid { background:#FDF3E1; color:var(--amber); }
+  .verdict.ok { background:#E7F1EF; color:var(--teal); }
+  .finding { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:10px 0; background:#fff; }
+  .finding .t { font-weight:700; margin-bottom:4px; }
+  .finding .why { color:var(--grey); font-size:14.5px; }
+  .finding .fix { font-size:14.5px; margin-top:6px; }
+  .sev { display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px; margin-left:8px; vertical-align:middle; }
+  .sev.hi { background:#FBEAE8; color:var(--red); }
+  .sev.lo { background:#FDF3E1; color:var(--amber); }
+  pre { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; white-space:pre-wrap; word-break:break-word; font-size:13px; max-height:420px; overflow:auto; }
+  .foot { margin-top:44px; border-top:1px solid var(--line); padding-top:16px; font-size:14px; color:var(--grey); }
+  a { color:var(--teal); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Free ATS CV check: see your CV the way the parser reads it</h1>
+  <div class="sub">Free, runs inside your browser. No file is uploaded anywhere and there is no signup. <a href="reader.html">العربية</a></div>
+</header>
+
+<p>Recruiters rarely read your CV first. Software reads it first: it takes the file, converts it to text, and searches that text. If the conversion breaks — columns fused, headings lost, dates landing under the wrong employer — the CV is filtered out before a person opens it.</p>
+<p>The check below does the same thing to your text and tells you where it breaks.</p>
+
+<h2>1. Paste your CV text</h2>
+<p class="hint">Open the CV, select all, copy, paste here. Copying and pasting gives the same text the parser gets.</p>
+<textarea id="src" placeholder="Paste here..."></textarea>
+<div class="row">
+  <button id="go">Check the text</button>
+  <span class="hint">Nothing leaves your device.</span>
+</div>
+
+<div id="verdict" class="verdict"></div>
+<div id="findings"></div>
+
+<h2 id="rawh" style="display:none">2. What the machine read</h2>
+<p id="rawp" style="display:none" class="hint">This is the exact text it received. Compare it with what you see in the file.</p>
+<pre id="raw" style="display:none"></pre>
+
+<h2>Questions</h2>
+<p><strong>What is an ATS?</strong><br>An applicant tracking system is the software companies use to receive, rank and filter CVs. It does not see your layout. It converts the file to plain text and searches that text for section headings, job titles, dates and keywords.</p>
+<p><strong>How do I know my CV parses correctly?</strong><br>Open the CV, select all, copy, and paste the text into an empty text file or into this tool. If headings and dates come back in order, the system sees the same order. If they come back scrambled, it sees the mess.</p>
+<p><strong>Does this tool upload my file?</strong><br>No. Everything runs in your browser. No text is sent anywhere and there is no signup.</p>
+<p><strong>Should I send a PDF or a Word file?</strong><br>For Arabic, Word (DOCX) is safer: many converters return Arabic reversed or broken from PDF. A PDF is fine for the eye, but test the text that comes out of it before you send it.</p>
+<p class="hint">This tool checks text. If you want a CV rebuilt on that basis, the service is here: <a href="./">Seeratii CV</a>.</p>
+
+<div class="foot">
+  <p>The check reads the text you paste. It does not read your layout and it does not upload anything.</p>
+  <p>Need a CV built from scratch? <a href="./">seeratii-cv.github.io/cv</a> · <a href="mailto:seeratii.cv@gmail.com">seeratii.cv@gmail.com</a></p>
+</div>
+
+</div>
+<script>
+(function(){
+  var src=document.getElementById('src'), go=document.getElementById('go'),
+      verdict=document.getElementById('verdict'), findingsEl=document.getElementById('findings'),
+      raw=document.getElementById('raw'), rawh=document.getElementById('rawh'), rawp=document.getElementById('rawp');
+
+  var SEC={ exp:[/\bexperience\b/i,/\bwork history\b/i,/الخبرة/,/الخبرات/],
+            edu:[/\beducation\b/i,/التعليم/,/المؤهل/],
+            skills:[/\bskills\b/i,/المهارات/] };
+  var MONTHS=/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)/i;
+  var YEAR=/(19|20)\d{2}/;
+  var BULLETS=/[•▪●◦‣·]/;
+
+  function hasAny(line,list){ for(var i=0;i<list.length;i++){ if(list[i].test(line)) return true; } return false; }
+
+  function scan(text){
+    var out=[], lines=text.split(/\r?\n/), nonEmpty=lines.filter(function(l){return l.trim().length;});
+
+    var missing=[];
+    ['exp','edu','skills'].forEach(function(k){ if(!hasAny(text,SEC[k])) missing.push(k); });
+    var names={exp:'Experience',edu:'Education',skills:'Skills'};
+    if(missing.length){
+      out.push({sev:'hi',t:'Sections not visible in the text: '+missing.map(function(k){return names[k];}).join(', '),
+        why:'A parser looks for standard headings. If a heading is an image, sits in a text box, or is written unusually, it is not found.',
+        fix:'Write headings as plain text lines: Experience, Education, Skills.'});
+    }
+
+    var longs=nonEmpty.filter(function(l){return l.trim().length>110;});
+    if(longs.length){
+      out.push({sev:'hi',t:longs.length+' line(s) longer than 110 characters',
+        why:'A very long line usually means two columns or a table were fused into one line, which is the most common cause of scrambled order.',
+        fix:'Use a single-column layout and remove tables and columns from the important sections.'});
+    }
+
+    if(/\t/.test(text)||/ {4,}/.test(text)){
+      out.push({sev:'hi',t:'Large gaps or tabs inside the text',
+        why:'That is the residue of a table or columns. The machine reads it as space, so it cannot tell what belongs to what.',
+        fix:'Drop the tables and keep one piece of information per line.'});
+    }
+
+    var dateLines=nonEmpty.filter(function(l){return YEAR.test(l)||MONTHS.test(l);});
+    if(!dateLines.length){
+      out.push({sev:'hi',t:'No dates visible in the text',
+        why:'Without dates the system cannot build a timeline and years of experience get counted wrong.',
+        fix:'Put a date next to every role, in one format: Mar 2022 - Present.'});
+    } else {
+      var noDate=nonEmpty.filter(function(l){
+        return /engineer|manager|accountant|specialist|developer|analyst|designer|مهندس|محاسب|مدير|أخصائي|مطور/i.test(l)&&!YEAR.test(l)&&!MONTHS.test(l);});
+      if(noDate.length){
+        out.push({sev:'lo',t:noDate.length+' line(s) with a job title but no date',
+          why:'That line is probably a title cut away from its date, which scrambles the order.',
+          fix:'Every role: title, company and dates on one or two consecutive lines.'});
+      }
+    }
+
+    var bulletsPerLine=nonEmpty.filter(function(l){var m=l.match(new RegExp(BULLETS.source,'g'));return m&&m.length>2;});
+    if(bulletsPerLine.length){
+      out.push({sev:'lo',t:'More than two bullets on one line ('+bulletsPerLine.length+' line(s))',
+        why:'That means the bullets were in a box or table and got fused into a single line.',
+        fix:'One bullet per line, as plain text, not in a box.'});
+    }
+
+    var counts={};
+    nonEmpty.forEach(function(l){var k=l.trim(); if(k.length>3&&k.length<60) counts[k]=(counts[k]||0)+1;});
+    var repeated=Object.keys(counts).filter(function(k){return counts[k]>=2;});
+    if(repeated.length){
+      out.push({sev:'lo',t:repeated.length+' line(s) repeated twice or more',
+        why:'Usually a page header or footer repeating on every page. Some systems read it as extra employment.',
+        fix:'Remove the header and footer from the file, or keep them to one short line.'});
+    }
+
+    if(!/[\w.+-]+@[\w-]+\.[\w.]+/.test(text)){
+      out.push({sev:'hi',t:'No email address in the text',
+        why:'If contact details live in a page header, many systems leave them out entirely.',
+        fix:'Put the email and city at the top of the file, in the document body rather than a header.'});
+    }
+
+    if(text.indexOf('\uFFFD')!==-1){
+      out.push({sev:'hi',t:'Broken characters in the text (\uFFFD)',
+        why:'A conversion failed there. The system reads symbols instead of words.',
+        fix:'Send Arabic as DOCX and test that the Arabic comes back intact before sending.'});
+    }
+    var arLines=nonEmpty.filter(function(l){return /[\u0600-\u06FF]/.test(l);});
+    var mixed=arLines.filter(function(l){return /^[A-Za-z0-9]/.test(l.trim())&&/[\u0600-\u06FF]/.test(l);});
+    if(mixed.length){
+      out.push({sev:'lo',t:mixed.length+' Arabic line(s) starting with a Latin letter or a digit',
+        why:'That is the residue of a direction flip. It happens when a number or Latin word lands inside Arabic text.',
+        fix:'Check the exported file and keep digits and Latin words in their own direction.'});
+    }
+
+    var words=(text.match(/\S+/g)||[]).length;
+    if(words&&words<120){
+      out.push({sev:'lo',t:'Short text ('+words+' words)',
+        why:'It may be only part of the CV, or content was lost in conversion.',
+        fix:'Make sure you copied the whole file.'});
+    }
+    if(words>1300){
+      out.push({sev:'lo',t:'Long text ('+words+' words)',
+        why:'A CV that works is usually 400 to 900 words.',
+        fix:'Cut it. Two lines per role is enough.'});
+    }
+    return {findings:out, words:words, lines:nonEmpty.length};
+  }
+
+  go.addEventListener('click',function(){
+    var text=src.value;
+    if(!text.trim()){ src.focus(); return; }
+    var r=scan(text);
+    var hi=r.findings.filter(function(f){return f.sev==='hi';}).length;
+    verdict.style.display='block';
+    verdict.className='verdict '+(hi?'bad':(r.findings.length?'mid':'ok'));
+    verdict.textContent=hi?'This text has problems that get the CV filtered out before anyone reads it.'
+      :(r.findings.length?'No major problem, but a few things worth fixing.':'The text reads clean: sections, dates and contact details are all there.');
+    findingsEl.innerHTML='';
+    r.findings.forEach(function(f){
+      var d=document.createElement('div'); d.className='finding';
+      var t=document.createElement('div'); t.className='t'; t.textContent=f.t;
+      var s=document.createElement('span'); s.className='sev '+(f.sev==='hi'?'hi':'lo');
+      s.textContent=f.sev==='hi'?'important':'minor'; t.appendChild(s);
+      var w=document.createElement('div'); w.className='why'; w.textContent=f.why;
+      var x=document.createElement('div'); x.className='fix'; x.textContent='Fix: '+f.fix;
+      d.appendChild(t); d.appendChild(w); d.appendChild(x); findingsEl.appendChild(d);
+    });
+    raw.textContent=text; raw.style.display='block'; rawh.style.display='block'; rawp.style.display='block';
+    rawh.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+})();
+</script>
+</body>
+</html>
